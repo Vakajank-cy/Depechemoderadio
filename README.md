@@ -1,6 +1,6 @@
 # Depeche Mode Radio 🎵
 
-**Non-stop Depeche Mode in your browser, 24/7.** A small fan-made web app that plays a live Depeche Mode radio stream and lets you browse the band's studio albums.
+**Non-stop Depeche Mode in your browser, 24/7.** A small fan-made web app that plays a live Depeche Mode radio stream and lets you browse the band's studio albums. In English, Lithuanian and Russian (EN / LT / RU at the top).
 
 
 ## Download

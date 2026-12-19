@@ -26,7 +26,23 @@ const ALBUMS = [
 const ALL_SONGS = ALBUMS.flatMap(a => a.songs.map(s => ({ title: s, album: a.name, year: a.year })));
 const youtubeUrl = title => `https://www.youtube.com/results?search_query=${encodeURIComponent('Depeche Mode ' + title + ' official')}`;
 
+
+// Words in English, Lithuanian and Russian (switch with EN / LT / RU at the top)
+const WORDS = {
+  en: { idle: 'Press play to tune in', loading: 'Connecting to the station…', playing: 'Live now', paused: 'Paused', error: 'Could not connect. Check your internet and try again.', live: '🔴 LIVE', off: '⚪ OFF AIR', nonstop: '24/7 NON-STOP', classics: (n) => `${n} classics in the archive`, tagline: '{w.tagline}', pause: 'Pause', play: 'Play', random: '{w.random}', albums: 'Albums', tracks: (n) => `${n} tracks`, info: 'Station Info', station: 'Station:', genre: 'Genre:', status: 'Status:', liveShort: '🔴 Live', offShort: 'Off', uptime: 'Uptime:', streamBy: 'Live stream by', radio: 'RADIO' },
+  lt: { idle: 'Spausk „Groti“ ir klausyk', loading: 'Jungiamasi prie stoties…', playing: 'Dabar eteryje', paused: 'Pristabdyta', error: 'Nepavyko prisijungti. Patikrink internetą ir bandyk dar kartą.', live: '🔴 ETERYJE', off: '⚪ NE ETERYJE', nonstop: 'VISĄ PARĄ', classics: (n) => `${n} klasikinių dainų archyve`, tagline: 'Visi hitai, remiksai ir koncertinės versijos', pause: 'Pauzė', play: 'Groti', random: '🎲 Atsitiktinė daina YouTube', albums: 'Albumai', tracks: (n) => `${n} dainos`, info: 'Apie stotį', station: 'Stotis:', genre: 'Žanras:', status: 'Būsena:', liveShort: '🔴 Eteryje', offShort: 'Išjungta', uptime: 'Veikia:', streamBy: 'Transliacija:', radio: 'RADIJAS' },
+  ru: { idle: 'Нажми «Играть», чтобы слушать', loading: 'Подключение к станции…', playing: 'Сейчас в эфире', paused: 'Пауза', error: 'Не удалось подключиться. Проверь интернет и попробуй снова.', live: '🔴 В ЭФИРЕ', off: '⚪ НЕ В ЭФИРЕ', nonstop: 'КРУГЛОСУТОЧНО', classics: (n) => `${n} классических песен в архиве`, tagline: 'Все хиты, ремиксы и концертные версии', pause: 'Пауза', play: 'Играть', random: '🎲 Случайная песня на YouTube', albums: 'Альбомы', tracks: (n) => `${n} треков`, info: 'О станции', station: 'Станция:', genre: 'Жанр:', status: 'Статус:', liveShort: '🔴 В эфире', offShort: 'Выкл.', uptime: 'Работает:', streamBy: 'Трансляция от', radio: 'РАДИО' },
+};
+const startLang = () => {
+  try { const v = localStorage.getItem('dm-lang'); if (WORDS[v]) return v; } catch (e) {}
+  const n = (navigator.language || '').toLowerCase();
+  return n.startsWith('lt') ? 'lt' : /^(ru|uk|be)/.test(n) ? 'ru' : 'en';
+};
+
 const App = () => {
+  const [lang, setLang] = useState(startLang);
+  const w = WORDS[lang];
+  useEffect(() => { document.documentElement.lang = lang; try { localStorage.setItem('dm-lang', lang); } catch (e) {} }, [lang]);
   const audioRef = useRef(null);
   const streamIndex = useRef(0);
   const wantPlay = useRef(false);
@@ -80,13 +96,7 @@ const App = () => {
   };
 
   const isPlaying = status === 'playing';
-  const statusText = {
-    idle: 'Press play to tune in',
-    loading: 'Connecting to the station…',
-    playing: 'Live now',
-    paused: 'Paused',
-    error: 'Could not connect. Check your internet and try again.',
-  }[status];
+  const statusText = w[status];
 
   const randomSong = () => {
     const s = ALL_SONGS[Math.floor(Math.random() * ALL_SONGS.length)];
@@ -113,12 +123,14 @@ const App = () => {
               </div>
               <div>
                 <h1 className="text-2xl font-bold tracking-wider">DEPECHE MODE</h1>
-                <p className="text-purple-300 text-sm font-light">RADIO</p>
+                <p className="text-purple-300 text-sm font-light">{w.radio}</p>
               </div>
             </div>
             <div className="text-right">
-              <div className="text-purple-300 text-sm">{isPlaying ? '🔴 LIVE' : '⚪ OFF AIR'} • 24/7 NON-STOP</div>
-              <div className="text-white/70 text-xs">{ALL_SONGS.length} classics in the archive</div>
+              <div className="flex justify-end gap-1 mb-1">{['en', 'lt', 'ru'].map((l) => (
+                <button key={l} onClick={() => setLang(l)} className={`px-2 py-0.5 rounded text-xs font-bold ${l === lang ? 'bg-purple-600 text-white' : 'text-purple-300 hover:bg-white/10'}`}>{l.toUpperCase()}</button>))}</div>
+              <div className="text-purple-300 text-sm">{isPlaying ? w.live : w.off} • {w.nonstop}</div>
+              <div className="text-white/70 text-xs">{w.classics(ALL_SONGS.length)}</div>
             </div>
           </div>
         </div>
@@ -138,7 +150,7 @@ const App = () => {
                 </div>
                 <div className="flex-1 min-w-0">
                   <h2 className="text-3xl font-bold mb-2">80s80s Depeche Mode</h2>
-                  <p className="text-purple-300 text-lg">All the hits, remixes and live versions</p>
+                  <p className="text-purple-300 text-lg">{w.tagline}</p>
                   <p className={`text-sm mt-2 ${status === 'error' ? 'text-red-400' : 'text-white/60'}`}>{statusText}</p>
                 </div>
               </div>
@@ -150,7 +162,7 @@ const App = () => {
                 <button
                   onClick={isPlaying || status === 'loading' ? pause : play}
                   className="p-6 rounded-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 transition-all duration-200 shadow-2xl"
-                  aria-label={isPlaying ? 'Pause' : 'Play'}
+                  aria-label={isPlaying ? w.pause : w.play}
                 >
                   {isPlaying || status === 'loading' ? (
                     <svg className="w-8 h-8" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" /></svg>
@@ -170,7 +182,7 @@ const App = () => {
 
                 <button onClick={randomSong}
                   className="px-4 py-3 rounded-full bg-purple-600/20 hover:bg-purple-600/40 transition-all duration-200 text-sm">
-                  🎲 Random song on YouTube
+                  {w.random}
                 </button>
               </div>
             </div>
@@ -179,7 +191,7 @@ const App = () => {
           {/* Sidebar */}
           <div className="space-y-6">
             <div className="bg-black/60 backdrop-blur-xl rounded-2xl p-6 border border-purple-500/20">
-              <h3 className="text-xl font-bold mb-4">Albums</h3>
+              <h3 className="text-xl font-bold mb-4">{w.albums}</h3>
               <div className="space-y-2 max-h-[32rem] overflow-y-auto pr-1">
                 {ALBUMS.map((album, index) => (
                   <div key={album.name} className="bg-white/5 rounded-lg">
@@ -187,7 +199,7 @@ const App = () => {
                       className="w-full p-3 text-left flex justify-between items-center hover:bg-white/10 rounded-lg transition-all">
                       <div>
                         <div className="font-medium">{album.name}</div>
-                        <div className="text-purple-300 text-xs">{album.year} • {album.songs.length} tracks</div>
+                        <div className="text-purple-300 text-xs">{album.year} • {w.tracks(album.songs.length)}</div>
                       </div>
                       <span className="text-white/50 text-xs">{openAlbum === index ? '▲' : '▼'}</span>
                     </button>
@@ -208,13 +220,13 @@ const App = () => {
             </div>
 
             <div className="bg-black/60 backdrop-blur-xl rounded-2xl p-6 border border-purple-500/20">
-              <h3 className="text-xl font-bold mb-4 text-purple-300">Station Info</h3>
+              <h3 className="text-xl font-bold mb-4 text-purple-300">{w.info}</h3>
               <div className="space-y-3 text-sm">
-                <div className="flex justify-between"><span className="text-white/60">Station:</span><span>80s80s Depeche Mode</span></div>
-                <div className="flex justify-between"><span className="text-white/60">Genre:</span><span>Electronic / Synthpop</span></div>
-                <div className="flex justify-between"><span className="text-white/60">Status:</span>
-                  <span className={isPlaying ? 'text-green-400' : 'text-white/60'}>{isPlaying ? '🔴 Live' : 'Off'}</span></div>
-                <div className="flex justify-between"><span className="text-white/60">Uptime:</span><span>24/7</span></div>
+                <div className="flex justify-between"><span className="text-white/60">{w.station}</span><span>80s80s Depeche Mode</span></div>
+                <div className="flex justify-between"><span className="text-white/60">{w.genre}</span><span>Electronic / Synthpop</span></div>
+                <div className="flex justify-between"><span className="text-white/60">{w.status}</span>
+                  <span className={isPlaying ? 'text-green-400' : 'text-white/60'}>{isPlaying ? w.liveShort : w.offShort}</span></div>
+                <div className="flex justify-between"><span className="text-white/60">{w.uptime}</span><span>24/7</span></div>
               </div>
             </div>
           </div>
@@ -224,7 +236,7 @@ const App = () => {
       <footer className="bg-black/40 backdrop-blur-md border-t border-purple-500/30 mt-12">
         <div className="container mx-auto px-6 py-6 text-center text-white/60 text-sm">
           <p className="mb-2">🎵 Depeche Mode Radio • {new Date().getFullYear()}</p>
-          <p className="text-xs">Live stream by <a href="https://www.80s80s.de" target="_blank" rel="noopener noreferrer" className="underline">80s80s.de</a></p>
+          <p className="text-xs">{w.streamBy} <a href="https://www.80s80s.de" target="_blank" rel="noopener noreferrer" className="underline">80s80s.de</a></p>
         </div>
       </footer>
     </div>
