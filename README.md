@@ -7,6 +7,18 @@
 
 **[⬇ Download Depeche-Mode-Radio.html](../../releases/latest/download/Depeche-Mode-Radio.html)** — open it in any browser and press Play. Nothing to install.
 
+### Apps for every device
+
+On the [latest release](../../releases/latest) you can also download a real app:
+
+| Device | File |
+|---|---|
+| Windows | `Depeche-Mode-Radio-Setup-x.y.z.exe` (installer) or `Depeche-Mode-Radio-x.y.z-portable.exe` |
+| Mac | `Depeche-Mode-Radio-x.y.z-mac-arm64.dmg` (Apple chip) or `-mac-x64.dmg` (Intel) |
+| Linux | `Depeche-Mode-Radio-x.y.z-linux-x64.AppImage` or `.deb` |
+| Android | `Depeche-Mode-Radio.apk` |
+| iPhone | `Depeche-Mode-Radio.ipa` (install with AltStore or Sideloadly) |
+
 ## Features
 
 - **Live radio:** plays the 24/7 *80s80s Depeche Mode* stream from [80s80s.de](https://www.80s80s.de) (MP3 192 kbps, with an AAC 64 kbps fallback).

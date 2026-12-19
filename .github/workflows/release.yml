@@ -33,5 +33,27 @@ jobs:
 
             Download **Depeche-Mode-Radio.html** and open it in any browser (Windows, Mac, Linux, phone), then press Play. No install needed.
 
+            **Apps for every device** are attached too: Windows (`-Setup-` installer or `portable.exe`), Mac (`.dmg`: arm64 = Apple chip, x64 = Intel), Linux (`.AppImage` or `.deb`), Android (`.apk`) and iPhone (`.ipa`, install with AltStore or Sideloadly).
+
             Unofficial fan project, not affiliated with Depeche Mode.
           files: Depeche-Mode-Radio.html
+      - name: Keep the page for the apps
+        run: mkdir -p _web && cp "Depeche-Mode-Radio.html" _web/index.html
+      - uses: actions/upload-artifact@v4
+        with: { name: web, path: _web }
+
+  apps:
+    needs: release
+    uses: Vakajank-cy/nova-setup/.github/workflows/web-app.yml@main
+    permissions:
+      contents: write
+    with:
+      tag: ${{ inputs.tag || github.ref_name }}
+      name: "Depeche Mode Radio"
+      id: com.vakajank.dmradio
+      file: Depeche-Mode-Radio
+      icon: assets/icon.png
+      background: "#111114"
+      accent: "#e0115f"
+      description: "Non-stop Depeche Mode radio, 24/7 (unofficial fan project)."
+      description-lt: "Depeche Mode radijas visą parą (neoficialus gerbėjų projektas)."
